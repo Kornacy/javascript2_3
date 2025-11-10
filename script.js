@@ -101,7 +101,44 @@
   })
 
   cw3.addEventListener("click", function () {
-    //TODO
+    var posts = "";
+    var comms = "";
+    const loading = document.createElement("div");
+    loading.id = "load";
+    loading.innerHTML = "<p>Loading...</p>";
+    document.body.appendChild(loading);
+    setTimeout(() => {  
+    fetch('https://my-json-server.typicode.com/Kornacy/json_server/posts', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(response => response.json())
+    .then(resp => {
+      posts = resp;
+    })
+    fetch('https://my-json-server.typicode.com/Kornacy/json_server/comments',{
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+      .then(response => response.json())
+      .then(resp => {
+        comms = resp;
+        document.getElementById("load").remove();
+        answer.innerHTML = posts.map(post => {
+        const postComms = comms.filter(comm => comm.postId === post.id);
+        const commentsHTML = postComms.length > 0 ? postComms.map(comm => comm.body).join("<br>"): "Brak";
+        return `
+          <div class='post'>
+            <h3>${post.title}</h3>
+            <p>Comments:<br>${commentsHTML}</p>
+          </div>`;
+        }).join('');
+      })
+      }, 500);
   })
 
 })();
